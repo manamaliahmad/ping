@@ -1,0 +1,31 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Node (tests/)
+node_modules/
+
+# Secrets / local config — never commit credentials
+.env
+.env.*
+
+# Pipeline data outputs (regenerable by re-running the pipeline;
+# the live dataset is deliberately not part of this repo — see README)
+data/*
+!data/.gitkeep
+
+# Generated site output (~2.75 GB at production scale)
+site/
+
+# Logs, journals, archives
+*.log
+upload_journal.txt
+*.tar.gz
+
+# Cloudflare local state
+.wrangler/
+
+# OS
+.DS_Store

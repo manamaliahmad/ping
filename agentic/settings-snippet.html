@@ -1,0 +1,140 @@
+<style>
+.gear-btn{margin-left:8px;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;cursor:pointer;position:relative;flex:none}
+.gear-btn img{width:28px;height:28px;display:block}
+.gear-btn:hover{background:var(--surface-low);border-color:var(--border)}
+.gear-btn.has-key::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--primary);border:2px solid var(--bg)}
+.set-overlay{position:fixed;inset:0;background:rgba(0,29,57,.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
+.set-overlay[hidden]{display:none}
+.set-card{background:var(--surface);color:var(--text);max-width:540px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r-md);padding:20px 22px;box-shadow:0 8px 32px rgba(0,29,57,.25)}
+.set-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.set-head h3{margin:0;font-size:18px;font-weight:600}
+.set-x{background:none;border:none;font-size:24px;line-height:1;cursor:pointer;color:var(--text-2);padding:2px 6px}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}
+.set-grid label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--text-2)}
+.set-grid input,.set-grid select{height:42px;border:1px solid var(--border-search);border-radius:var(--r-sm);padding:0 12px;font:inherit;font-size:14.5px;background:var(--surface);color:var(--text)}
+.set-note{font-size:13.5px;color:var(--text-2);line-height:20px}
+.set-actions{margin:14px 0 4px}
+@media (max-width:640px){.set-grid{grid-template-columns:1fr}}
+</style>
+<div class="set-overlay" id="setOverlay" hidden>
+<div class="set-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+<div class="set-head"><h3 id="setTitle">AI model settings</h3><button type="button" class="set-x" id="setClose" aria-label="Close settings">&times;</button></div>
+<p class="set-note">The agents on this site answer from our test data with no key at all. If you add <strong>your own</strong> model key, the same agents answer in natural language. Your key stays in this browser, is sent only to the provider you choose below, and is never sent to this site or to any site the agents visit.</p>
+<p class="set-note"><strong>Your key never reaches our servers.</strong> We cannot see it, save it, or use it — it lives only in this browser, and this site has no server that could receive it.</p>
+<div class="set-grid">
+<label>Provider <select id="setProvider"></select></label>
+<label>Provider URL <input type="text" id="setBase" spellcheck="false"></label>
+<label>Model <input type="text" id="setModel" spellcheck="false"></label>
+<label>Your key <input type="password" id="setKey" autocomplete="off" placeholder="Stored only in this browser"></label>
+</div>
+<p class="set-note" id="setModeNote"></p>
+<p class="set-actions"><button class="btn" type="button" id="setSave">Save settings</button> <button class="btn-text" type="button" id="setDelete">Delete saved key</button></p>
+<p class="set-note">Use a key with a spending limit. Free OpenRouter models work: pick OpenRouter and keep the default model.</p>
+</div>
+</div>
+<script>
+(function () {
+  var STORE_KEY = 'agenttrust.byok.v1';
+  var PROVIDERS = {
+    openrouter: { label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'openrouter/free' },
+    groq: { label: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+    custom: { label: 'Custom (OpenAI-compatible)', baseUrl: '', model: '' }
+  };
+  var overlay = document.getElementById('setOverlay');
+  if (!overlay) return;
+  var sel = document.getElementById('setProvider');
+  var baseEl = document.getElementById('setBase');
+  var modelEl = document.getElementById('setModel');
+  var keyEl = document.getElementById('setKey');
+  var note = document.getElementById('setModeNote');
+  Object.keys(PROVIDERS).forEach(function (k) {
+    var o = document.createElement('option');
+    o.value = k; o.textContent = PROVIDERS[k].label;
+    sel.appendChild(o);
+  });
+  function readProfile() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      return (p && p.baseUrl && p.model) ? p : null;
+    } catch (e) { return null; }
+  }
+  function fireChange() {
+    try { window.dispatchEvent(new Event('agenttrust:byok')); } catch (e) {}
+  }
+  function refreshGears() {
+    var p = readProfile();
+    var on = !!(p && p.key);
+    document.querySelectorAll('.gear-btn').forEach(function (b) {
+      b.classList.toggle('has-key', on);
+    });
+  }
+  function fillFromProvider() {
+    var p = PROVIDERS[sel.value] || PROVIDERS.custom;
+    baseEl.value = p.baseUrl;
+    modelEl.value = p.model;
+  }
+  function refreshNote(msg) {
+    var p = readProfile();
+    if (msg) { note.textContent = msg; return; }
+    if (p && p.key) {
+      note.textContent = 'Model is on: ' + p.model + ' at ' + p.baseUrl + '. Your key goes only to that provider.';
+    } else if (p) {
+      note.textContent = 'A provider is saved but no key — the agents answer from the test data only. Add a key and save to switch the model on.';
+    } else {
+      note.textContent = 'Data-only mode: the agents answer straight from our test records. No key, no cost.';
+    }
+  }
+  function fillForm() {
+    var p = readProfile();
+    if (p) {
+      sel.value = p.provider || 'custom';
+      baseEl.value = p.baseUrl || '';
+      modelEl.value = p.model || '';
+      keyEl.value = p.key || '';
+    } else if (localStorage.getItem('agenttrust.model.v1')) {
+      sel.value = 'openrouter';
+      fillFromProvider();
+      modelEl.value = localStorage.getItem('agenttrust.model.v1');
+      keyEl.value = '';
+    } else {
+      sel.value = 'openrouter';
+      fillFromProvider();
+      keyEl.value = '';
+    }
+    refreshNote();
+  }
+  function openModal() { fillForm(); overlay.hidden = false; }
+  function closeModal() { overlay.hidden = true; }
+  document.querySelectorAll('.gear-btn').forEach(function (b) {
+    b.addEventListener('click', openModal);
+  });
+  document.getElementById('setClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) closeModal(); });
+  sel.addEventListener('change', fillFromProvider);
+  document.getElementById('setSave').addEventListener('click', function () {
+    var p = {
+      provider: sel.value,
+      baseUrl: baseEl.value.trim(),
+      model: modelEl.value.trim(),
+      key: keyEl.value.trim()
+    };
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
+    refreshGears();
+    fireChange();
+    refreshNote('Saved. The agents will use these settings from the next answer on.');
+  });
+  document.getElementById('setDelete').addEventListener('click', function () {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    keyEl.value = '';
+    refreshGears();
+    fireChange();
+    refreshNote('Saved key deleted from this browser. The agents answer from the test data again.');
+  });
+  window.addEventListener('agenttrust:byok', refreshGears);
+  refreshGears();
+  window.AgentTrustSettings = { open: openModal };
+})();
+</script>

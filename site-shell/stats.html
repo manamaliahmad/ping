@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site stats — Ping</title><link rel="stylesheet" href="styles.css"></head>
+<body><header class="site-header"><div class="page header-in">
+<a class="brand-sm" href="home.html">Ping</a>
+<nav class="main-nav"><a href="home.html">Browse</a><a href="about.html">About</a><a href="submit.html">Submit a tool</a></nav>
+<form class="mini-search" action="home.html" method="get" onsubmit="return miniGo(event,'')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><line x1="15.8" y1="15.8" x2="20.5" y2="20.5"/></svg><input type="search" name="q" placeholder="Search tools" aria-label="Search tools"></form><button type="button" class="gear-btn" data-settings-open aria-label="AI model settings" title="AI model settings"><img src="cat-icons/settings.png" alt="Settings" width="28" height="28"></button></div></header><main class="page">
+<div class="prose">
+<h1>Site stats</h1>
+<p>This page shows how much this site is used — and it is safe to share with anyone, because there is nothing private in it. Every number is a <strong>count</strong>: how many pages were viewed, how many searches ran, how many times the agent team was asked something. We never store who visited, what anyone searched for, or any visitor's key — those things are not recorded anywhere, so they cannot appear here.</p>
+</div>
+<section class="st-wrap">
+<div class="st-note" id="stZero" hidden>No visits counted yet — the live counters switch on when this site goes public. This page already shows exactly what will be shared then: counts only.</div>
+<div class="st-grid">
+<div class="st-card"><span class="st-label">Visitors today</span><strong class="st-num" id="stVisitsToday">&ndash;</strong><span class="st-sub">all time: <span id="stVisitsTotal">&ndash;</span></span></div>
+<div class="st-card"><span class="st-label">Visits in the last 24 hours</span><strong class="st-num" id="stLast24">&ndash;</strong><span class="st-sub">the site's recent activity</span></div>
+<div class="st-card"><span class="st-label">Searches today</span><strong class="st-num" id="stSearchToday">&ndash;</strong><span class="st-sub">all time: <span id="stSearchTotal">&ndash;</span></span></div>
+<div class="st-card"><span class="st-label">Agent runs today</span><strong class="st-num" id="stRunsToday">&ndash;</strong><span class="st-sub">all time: <span id="stRunsTotal">&ndash;</span> &middot; <span id="stModes"></span></span></div>
+<div class="st-card"><span class="st-label">Tools submitted today</span><strong class="st-num" id="stSubToday">&ndash;</strong><span class="st-sub">all time: <span id="stSubTotal">&ndash;</span></span></div>
+<div class="st-card st-wide"><h3>Our own test data</h3><p class="st-big">73,976 tools listed</p><p>Tested by us: 49,963 &middot; Working: 28,308 (56.7%) &middot; Need sign-in: 14,561 &middot; Not working: 7,094 &middot; Last tested: 27 Nov 2026</p></div>
+</div>
+<h2 class="st-h">Most-viewed tools</h2>
+<ol class="st-list" id="stTopTools"><li class="st-none">Loading&hellip;</li></ol>
+<h2 class="st-h">Most-viewed categories</h2>
+<ol class="st-list" id="stTopCats"><li class="st-none">Loading&hellip;</li></ol>
+<p class="st-updated" id="stUpdated"></p>
+</section>
+<style>
+.st-wrap{max-width:820px;margin:8px 0 40px}
+.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.st-card{border:1px solid var(--border);border-radius:var(--r-md);padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:2px}
+.st-card h3{margin:0 0 4px;font-size:15px}
+.st-label{font-size:12.5px;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.st-num{font-size:30px;line-height:36px;color:var(--primary)}
+.st-sub{font-size:13px;color:var(--text-2)}
+.st-wide{grid-column:1/-1}
+.st-wide p{margin:2px 0;font-size:14.5px}
+.st-big{font-size:19px;font-weight:650;color:var(--text)}
+.st-h{font-size:18px;margin:22px 0 8px}
+.st-list{margin:0;padding-left:22px}
+.st-list li{padding:5px 0;font-size:15px}
+.st-list li span{color:var(--text-2);font-size:13.5px;margin-left:8px}
+.st-list .st-catname{color:var(--text);font-size:15px;margin-left:0}
+.st-none{color:var(--text-2)}
+.st-note{border:1px solid var(--border);background:var(--surface-low);border-radius:var(--r-md);padding:12px 16px;font-size:14.5px;margin:12px 0}
+.st-updated{color:var(--text-3);font-size:13px;margin-top:16px}
+@media (max-width:640px){.st-grid{grid-template-columns:1fr}}
+</style>
+<script>
+(function () {
+  function fmt(x) { return (x == null ? 0 : x).toLocaleString('en-US'); }
+  function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = fmt(v); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var CATMAP = {"ai-and-models": "AI & Models", "communication": "Communication", "data-and-databases": "Data & Databases", "design-and-media": "Design & Media", "developer-tools": "Developer Tools", "files-and-storage": "Files & Storage", "finance-and-payments": "Finance & Payments", "games": "Games", "other": "Other", "productivity": "Productivity", "search-and-web": "Search & Web", "shopping-and-prices": "Shopping & Prices", "travel-and-maps": "Travel & Maps"};
+  fetch('/api/stats').then(function (r) { if (!r.ok) throw new Error('stats unavailable'); return r.json(); }).then(function (s) {
+    set('stVisitsToday', s.today.visits); set('stVisitsTotal', s.totals.visits);
+    set('stLast24', s.last_24h.visits);
+    set('stSearchToday', s.today.searches); set('stSearchTotal', s.totals.searches);
+    set('stRunsToday', s.today.agent_runs); set('stRunsTotal', s.totals.agent_runs);
+    set('stSubToday', s.today.tools_submitted); set('stSubTotal', s.totals.tools_submitted);
+    var md = document.getElementById('stModes');
+    if (md) md.textContent = 'Data-only: ' + fmt(s.agent_modes.total.data) + ' · With own key: ' + fmt(s.agent_modes.total.byok);
+    var tt = document.getElementById('stTopTools');
+    if (tt) tt.innerHTML = s.demand.top_tools.length ? s.demand.top_tools.map(function (t) { return '<li><a href="servers/' + esc(t.slug) + '.html">' + esc(t.slug) + '</a><span>' + fmt(t.count) + ' views</span></li>'; }).join('') : '<li class="st-none">No tool views counted yet.</li>';
+    var tc = document.getElementById('stTopCats');
+    if (tc) tc.innerHTML = s.demand.top_categories.length ? s.demand.top_categories.map(function (t) { return '<li><span class="st-catname">' + esc(CATMAP[t.slug] || t.slug) + '</span><span>' + fmt(t.count) + ' views</span></li>'; }).join('') : '<li class="st-none">No category views counted yet.</li>';
+    var up = document.getElementById('stUpdated');
+    if (up) up.textContent = 'Updated ' + new Date(s.generated_at).toLocaleString();
+    var allZero = !s.totals.visits && !s.totals.searches && !s.totals.agent_runs && !s.totals.tools_submitted;
+    var z = document.getElementById('stZero'); if (z) z.hidden = !allZero;
+  }).catch(function () {
+    var z = document.getElementById('stZero'); if (z) z.hidden = false;
+    var tt = document.getElementById('stTopTools'); if (tt) tt.innerHTML = '<li class="st-none">Not available yet.</li>';
+    var tc = document.getElementById('stTopCats'); if (tc) tc.innerHTML = '<li class="st-none">Not available yet.</li>';
+  });
+})();
+</script>
+</main><footer class="site-footer"><div class="page">
+<div class="foot-cols">
+<div class="foot-col"><h4>Directory</h4>
+<a href="home.html">All tools</a>
+<a href="about.html">How we test</a>
+<a href="submit.html">Submit a tool</a>
+<a href="stats.html">Site stats</a></div>
+<div class="foot-col"><h4>Categories</h4>
+<a href="home.html#cat=Developer%20Tools">Developer Tools</a><a href="home.html#cat=Other">Other</a><a href="home.html#cat=Search%20%26%20Web">Search &amp; Web</a><a href="home.html#cat=Finance%20%26%20Payments">Finance &amp; Payments</a></div>
+<div class="foot-col"><h4>Source</h4>
+<a href="https://registry.modelcontextprotocol.io">Official MCP Registry</a>
+<a href="about.html">How we test</a></div>
+</div>
+<p class="foot-note">Every answer on this site comes from a real test we ran ourselves, not from what a tool says about itself. Last tested: 27 Nov 2026.</p>
+<p class="foot-line">© 2026 Arexora · Tools are tested by hand · Not affiliated with Google</p>
+</div></footer>
+<style>
+.gear-btn{margin-left:8px;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;cursor:pointer;position:relative;flex:none}
+.gear-btn img{width:28px;height:28px;display:block}
+.gear-btn:hover{background:var(--surface-low);border-color:var(--border)}
+.gear-btn.has-key::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--primary);border:2px solid var(--bg)}
+.set-overlay{position:fixed;inset:0;background:rgba(0,29,57,.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
+.set-overlay[hidden]{display:none}
+.set-card{background:var(--surface);color:var(--text);max-width:540px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r-md);padding:20px 22px;box-shadow:0 8px 32px rgba(0,29,57,.25)}
+.set-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.set-head h3{margin:0;font-size:18px;font-weight:600}
+.set-x{background:none;border:none;font-size:24px;line-height:1;cursor:pointer;color:var(--text-2);padding:2px 6px}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}
+.set-grid label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--text-2)}
+.set-grid input,.set-grid select{height:42px;border:1px solid var(--border-search);border-radius:var(--r-sm);padding:0 12px;font:inherit;font-size:14.5px;background:var(--surface);color:var(--text)}
+.set-note{font-size:13.5px;color:var(--text-2);line-height:20px}
+.set-actions{margin:14px 0 4px}
+@media (max-width:640px){.set-grid{grid-template-columns:1fr}}
+</style>
+<div class="set-overlay" id="setOverlay" hidden>
+<div class="set-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+<div class="set-head"><h3 id="setTitle">AI model settings</h3><button type="button" class="set-x" id="setClose" aria-label="Close settings">&times;</button></div>
+<p class="set-note">The agents on this site answer from our test data with no key at all. If you add <strong>your own</strong> model key, the same agents answer in natural language. Your key stays in this browser, is sent only to the provider you choose below, and is never sent to this site or to any site the agents visit.</p>
+<p class="set-note"><strong>Your key never reaches our servers.</strong> We cannot see it, save it, or use it — it lives only in this browser, and this site has no server that could receive it.</p>
+<div class="set-grid">
+<label>Provider <select id="setProvider"></select></label>
+<label>Provider URL <input type="text" id="setBase" spellcheck="false"></label>
+<label>Model <input type="text" id="setModel" spellcheck="false"></label>
+<label>Your key <input type="password" id="setKey" autocomplete="off" placeholder="Stored only in this browser"></label>
+</div>
+<p class="set-note" id="setModeNote"></p>
+<p class="set-actions"><button class="btn" type="button" id="setSave">Save settings</button> <button class="btn-text" type="button" id="setDelete">Delete saved key</button></p>
+<p class="set-note">Use a key with a spending limit. Free OpenRouter models work: pick OpenRouter and keep the default model.</p>
+</div>
+</div>
+<script>
+(function () {
+  var STORE_KEY = 'agenttrust.byok.v1';
+  var PROVIDERS = {
+    openrouter: { label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'openrouter/free' },
+    groq: { label: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+    custom: { label: 'Custom (OpenAI-compatible)', baseUrl: '', model: '' }
+  };
+  var overlay = document.getElementById('setOverlay');
+  if (!overlay) return;
+  var sel = document.getElementById('setProvider');
+  var baseEl = document.getElementById('setBase');
+  var modelEl = document.getElementById('setModel');
+  var keyEl = document.getElementById('setKey');
+  var note = document.getElementById('setModeNote');
+  Object.keys(PROVIDERS).forEach(function (k) {
+    var o = document.createElement('option');
+    o.value = k; o.textContent = PROVIDERS[k].label;
+    sel.appendChild(o);
+  });
+  function readProfile() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      return (p && p.baseUrl && p.model) ? p : null;
+    } catch (e) { return null; }
+  }
+  function fireChange() {
+    try { window.dispatchEvent(new Event('agenttrust:byok')); } catch (e) {}
+  }
+  function refreshGears() {
+    var p = readProfile();
+    var on = !!(p && p.key);
+    document.querySelectorAll('.gear-btn').forEach(function (b) {
+      b.classList.toggle('has-key', on);
+    });
+  }
+  function fillFromProvider() {
+    var p = PROVIDERS[sel.value] || PROVIDERS.custom;
+    baseEl.value = p.baseUrl;
+    modelEl.value = p.model;
+  }
+  function refreshNote(msg) {
+    var p = readProfile();
+    if (msg) { note.textContent = msg; return; }
+    if (p && p.key) {
+      note.textContent = 'Model is on: ' + p.model + ' at ' + p.baseUrl + '. Your key goes only to that provider.';
+    } else if (p) {
+      note.textContent = 'A provider is saved but no key — the agents answer from the test data only. Add a key and save to switch the model on.';
+    } else {
+      note.textContent = 'Data-only mode: the agents answer straight from our test records. No key, no cost.';
+    }
+  }
+  function fillForm() {
+    var p = readProfile();
+    if (p) {
+      sel.value = p.provider || 'custom';
+      baseEl.value = p.baseUrl || '';
+      modelEl.value = p.model || '';
+      keyEl.value = p.key || '';
+    } else if (localStorage.getItem('agenttrust.model.v1')) {
+      sel.value = 'openrouter';
+      fillFromProvider();
+      modelEl.value = localStorage.getItem('agenttrust.model.v1');
+      keyEl.value = '';
+    } else {
+      sel.value = 'openrouter';
+      fillFromProvider();
+      keyEl.value = '';
+    }
+    refreshNote();
+  }
+  function openModal() { fillForm(); overlay.hidden = false; }
+  function closeModal() { overlay.hidden = true; }
+  document.querySelectorAll('.gear-btn').forEach(function (b) {
+    b.addEventListener('click', openModal);
+  });
+  document.getElementById('setClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) closeModal(); });
+  sel.addEventListener('change', fillFromProvider);
+  document.getElementById('setSave').addEventListener('click', function () {
+    var p = {
+      provider: sel.value,
+      baseUrl: baseEl.value.trim(),
+      model: modelEl.value.trim(),
+      key: keyEl.value.trim()
+    };
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
+    refreshGears();
+    fireChange();
+    refreshNote('Saved. The agents will use these settings from the next answer on.');
+  });
+  document.getElementById('setDelete').addEventListener('click', function () {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    keyEl.value = '';
+    refreshGears();
+    fireChange();
+    refreshNote('Saved key deleted from this browser. The agents answer from the test data again.');
+  });
+  window.addEventListener('agenttrust:byok', refreshGears);
+  refreshGears();
+  window.AgentTrustSettings = { open: openModal };
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f7045f421ba4b83baa814b00e6e254f"}'></script>
+<script>
+/* Counts-only tracking (owner's privacy law): events carry a type, a page
+   name and — on tool pages — the tool/category slug. Never key values,
+   never prompt or query text, never anything per-user. The endpoint is
+   /api/track (a Pages Function at launch); until then calls fail silently. */
+window.atTrack = function (type, extra) {
+  try {
+    var b = { type: type };
+    if (extra) { for (var k in extra) b[k] = extra[k]; }
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), keepalive: true }).catch(function () {});
+  } catch (e) {}
+};
+(function () {
+  function catSlug(s) {
+    return String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function pv() {
+    var p = location.pathname;
+    if (/index\.html$/.test(p) || p === '/') return; // tab shell — its pages count themselves
+    var page = 'other', slug = '';
+    var m = /servers\/([a-z0-9._-]+)\.html$/.exec(p);
+    if (m) { page = 'tool'; slug = m[1]; }
+    else if (/home\.html$/.test(p)) page = 'home';
+    else if (/agents\.html$/.test(p)) page = 'agents';
+    else if (/about\.html$/.test(p)) page = 'about';
+    else if (/submit\.html$/.test(p)) page = 'submit';
+    else if (/stats\.html$/.test(p)) page = 'stats';
+    var ex = { page: page };
+    if (slug) ex.slug = slug;
+    if (page === 'tool') {
+      var ds = document.querySelectorAll('.detail-stats .dstat strong');
+      if (ds && ds[1] && ds[1].textContent) ex.category = catSlug(ds[1].textContent);
+    }
+    window.atTrack('page_view', ex);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pv);
+  else pv();
+})();
+</script>
+<script>
+function miniGo(e, root) {
+  e.preventDefault();
+  const v = e.target.querySelector('input').value.trim();
+  if (window.atTrack) window.atTrack('search');
+  location.href = root + 'home.html' + (v ? '#q=' + encodeURIComponent(v) : '');
+  return false;
+}
+</script></body></html>

@@ -1,0 +1,81 @@
+# ---------- submit ----------
+submit = head_html("Submit a tool — Arexora", "", mini_search=True) + """
+<div class="prose">
+<h1>Submit a tool</h1>
+<p>Paste <strong>one link</strong> — the tool's GitHub page, or the tool's own internet address (its MCP endpoint). That is all we need. No account, no form to fill in, and it is always free.</p>
+<form class="submit-form" id="submitForm">
+<input type="text" id="submitUrl" placeholder="https://github.com/you/your-tool — or — https://your-tool.example/mcp" aria-label="Tool link" autocomplete="off" spellcheck="false">
+<button class="pill-btn" type="submit" id="submitBtn">Submit</button>
+</form>
+<div class="submit-status" id="submitStatus" hidden></div>
+<h2>What happens next</h2>
+<ol>
+<li>We look at the link and work out which tool it is.</li>
+<li>If the tool is <strong>already listed</strong> here, we show you its page straight away.</li>
+<li>If it is new and has a public address, we <strong>test it ourselves</strong> — the same test we give every tool on this site.</li>
+<li>If it answers, it gets <strong>its own page here</strong> — working, or needs sign-in. If it does not answer, we tell you plainly why, and you can fix it and submit again, free.</li>
+</ol>
+<p>Tools that run on people's own computers (a GitHub project with no public address) are listed as <strong>Local</strong> tools, with a clear note that we have not live-checked them.</p>
+<h2>Claiming your page</h2>
+<p>Makers will later be able to claim their page with their GitHub account, to fix the description and add help pages. That is planned — it is not switched on yet, and we would rather say that plainly.</p>
+</div>
+<style>
+.submit-form{display:flex;gap:10px;max-width:680px;margin:22px 0 6px}
+.submit-form input{flex:1;height:48px;border:1px solid var(--border-search);border-radius:24px;padding:0 18px;font:inherit;font-size:15px;background:var(--surface);color:var(--text);min-width:0;outline:none}
+.submit-form input:focus{border-color:var(--primary)}
+.submit-form .pill-btn{height:48px;border-radius:24px;padding:0 26px;font-size:15px}
+.submit-status{max-width:680px;margin:16px 0 4px;padding:14px 18px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface-low);font-size:15px;line-height:22px;color:var(--text)}
+.submit-status a{font-weight:600}
+</style>
+<script>
+(function () {
+  var API = 'http://localhost:8003';
+  var form = document.getElementById('submitForm');
+  var box = document.getElementById('submitStatus');
+  var btn = document.getElementById('submitBtn');
+  function show(html) { box.hidden = false; box.innerHTML = html; }
+  function offline() {
+    btn.disabled = false;
+    show('Submissions are offline right now — the checking service is not answering. Please try again later.');
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var url = document.getElementById('submitUrl').value.trim();
+    if (!url) { show('Paste a link first — a GitHub page or the tool\u2019s own address.'); return; }
+    btn.disabled = true;
+    show('Sending…');
+    fetch(API + '/submit', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url: url})})
+      .then(function (r) { if (!r.ok) throw new Error('bad'); return r.json(); })
+      .then(function (j) {
+        show('Received. We are checking this tool now — this usually takes under a minute…');
+        var t0 = Date.now();
+        var poll = function () {
+          fetch(API + '/status/' + j.id)
+            .then(function (r) { return r.json(); })
+            .then(function (s) {
+              if (s.status === 'listed') {
+                btn.disabled = false;
+                show('<strong>Listed!</strong> Your tool has its own page: <a href="' + s.page + '">' + s.page + '</a>');
+              } else if (s.status === 'already-listed') {
+                btn.disabled = false;
+                show('This tool is <strong>already listed</strong> here: <a href="' + s.page + '">' + s.page + '</a>');
+              } else if (s.status === 'not-listed') {
+                btn.disabled = false;
+                show('<strong>Not listed.</strong> ' + (s.reason || '') + ' You can fix the problem and submit again — it is always free.');
+              } else if (Date.now() - t0 > 180000) {
+                btn.disabled = false;
+                show('This is taking longer than usual. Your submission is saved — please check back shortly.');
+              } else {
+                setTimeout(poll, 2000);
+              }
+            })
+            .catch(offline);
+        };
+        setTimeout(poll, 1200);
+      })
+      .catch(offline);
+  });
+})();
+</script>
+""" + foot_html("")
+open(f"{ROOT}/site/submit.html", "w").write(submit)

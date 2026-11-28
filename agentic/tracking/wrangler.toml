@@ -1,0 +1,11 @@
+# Agent-trust hub — Cloudflare Pages config (launch-day use).
+# Nothing is deployed yet. This file ships inside the build output so that
+# the launch deploy binds the tracking KV namespace to the Pages Functions
+# in functions/ (POST /api/track, GET /api/stats). Deploy target is the
+# folder this file sits in.
+name = "ping"  # your Cloudflare Pages project name
+compatibility_date = "2026-11-27"
+
+[[kv_namespaces]]
+binding = "TRACKING"
+id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"

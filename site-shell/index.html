@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ping — AI tools that actually work</title><link rel="stylesheet" href="styles.css"></head>
+<body class="shell">
+<div class="btab-strip" id="btabStrip" role="tablist" aria-label="Tabs">
+<button class="btab-new" id="btabNew" type="button" title="New tab" aria-label="Open a new tab">+</button>
+</div>
+<div class="btab-frames" id="btabFrames"></div>
+<script>
+(function () {
+  var strip = document.getElementById('btabStrip');
+  var frames = document.getElementById('btabFrames');
+  var newBtn = document.getElementById('btabNew');
+  var tabs = [];
+  var activeId = null;
+  var seq = 0;
+  function syncTitle(t) {
+    try {
+      var d = t.frame.contentDocument;
+      var title = d && d.title ? d.title.trim() : '';
+      if (title && title !== t.label) {
+        t.label = title;
+        t.labelEl.textContent = title;
+        t.tabEl.title = title;
+      }
+    } catch (e) {}
+  }
+  function activate(id) {
+    activeId = id;
+    tabs.forEach(function (t) {
+      var on = t.id === id;
+      t.tabEl.classList.toggle('active', on);
+      t.tabEl.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.frame.hidden = !on;
+    });
+  }
+  function createTab() {
+    var id = ++seq;
+    var tabEl = document.createElement('div');
+    tabEl.className = 'btab';
+    tabEl.setAttribute('role', 'tab');
+    tabEl.title = 'New tab';
+    var labelEl = document.createElement('span');
+    labelEl.className = 'btab-label';
+    labelEl.textContent = 'New tab';
+    var closeEl = document.createElement('button');
+    closeEl.className = 'btab-close';
+    closeEl.type = 'button';
+    closeEl.setAttribute('aria-label', 'Close tab');
+    closeEl.textContent = '\u00D7';
+    tabEl.appendChild(labelEl);
+    tabEl.appendChild(closeEl);
+    strip.insertBefore(tabEl, newBtn);
+    var frame = document.createElement('iframe');
+    frame.src = 'home.html';
+    frame.title = 'Ping tab';
+    frames.appendChild(frame);
+    var t = {id: id, tabEl: tabEl, labelEl: labelEl, frame: frame, label: 'New tab'};
+    tabs.push(t);
+    frame.addEventListener('load', function () { syncTitle(t); });
+    tabEl.addEventListener('click', function () { activate(id); });
+    closeEl.addEventListener('click', function (e) {
+      e.stopPropagation();
+      closeTab(id);
+    });
+    activate(id);
+    return t;
+  }
+  function closeTab(id) {
+    var i = -1;
+    tabs.forEach(function (t, j) { if (t.id === id) i = j; });
+    if (i < 0) return;
+    var wasActive = activeId === id;
+    var t = tabs[i];
+    tabs.splice(i, 1);
+    t.tabEl.remove();
+    t.frame.remove();
+    if (!tabs.length) { createTab(); return; }
+    if (wasActive) activate(tabs[Math.min(i, tabs.length - 1)].id);
+  }
+  newBtn.addEventListener('click', function () { createTab(); });
+  setInterval(function () { tabs.forEach(syncTitle); }, 1000);
+  createTab();
+})();
+</script>
+</body></html>

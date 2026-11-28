@@ -1,0 +1,6 @@
+# Core pipeline + submit backend + deploy uploader
+httpx>=0.27
+requests>=2.32
+
+# Optional, only for scripts/process_cat_icons.py (one-off icon artwork tool):
+# Pillow, numpy, scipy

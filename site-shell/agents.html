@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat with the agents — Ping</title><link rel="stylesheet" href="styles.css"></head>
+<body><header class="site-header"><div class="page header-in">
+<a class="brand-sm" href="home.html">Ping</a>
+<nav class="main-nav"><a href="home.html">Browse</a><a href="about.html">About</a><a href="submit.html">Submit a tool</a></nav>
+<form class="mini-search" action="home.html" method="get" onsubmit="return miniGo(event,'')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><line x1="15.8" y1="15.8" x2="20.5" y2="20.5"/></svg><input type="search" name="q" placeholder="Search tools" aria-label="Search tools"></form><button type="button" class="gear-btn" data-settings-open aria-label="AI model settings" title="AI model settings"><img src="cat-icons/settings.png" alt="Settings" width="28" height="28"></button></div></header><main class="page">
+<div class="prose">
+<h1>Chat with the agents</h1>
+<p>This site is an <strong>open agentic website</strong>. Four agents work here as a team — <strong>Trust Desk</strong> coordinates, <strong>Finder</strong> searches, <strong>Trust Checker</strong> verifies, and <strong>Advisor</strong> recommends — and every answer they give comes from the same live tests as the rest of this site. They run <strong>in your browser</strong>: no account, and no AI key is needed for answers from the test data. You can also type your task into the search box on the home page — it opens the agent chat panel right there and runs at once.</p>
+<p><strong>What they are for:</strong> These agents talk to other agents across the internet and recommend the best MCP tools for exactly what you need. Their core purpose is bigger: they can help you get a new agent built, get MCPs implemented, and do proper work for you. The power comes from your own API key — it stays in your browser and never reaches our servers.</p>
+<p>Want the agents to answer in natural language instead? Add <strong>your own</strong> model key with the <strong>settings button</strong> (the gear icon at the top right). It stays in your browser, is sent only to the provider you choose, and is never sent to this site or to any other site the agents visit. Providers: OpenRouter (free models included) and Groq — or any OpenAI-compatible address.</p>
+<p><strong>Task Mode — give them work, not just questions.</strong> With your key set, describe a task and Trust Desk plans it into steps: the steps our own test records can answer, the team does itself; a step that needs an outside AI agent is handed — only after you approve it on the consent card, and only to an agent our live test found <strong>Working</strong> — to that agent, and its real result is checked before it is shown to you. If no tested agent offers a step, the run says so and labels the result partial. Nothing is faked, and your key is never sent to any agent — it goes only to your model provider. Without a key, the team still does the research steps from its test records and shows you exactly which tested agents could perform the rest.</p>
+<p class="ag-files">For other agent sites: this network is published at <a href="agent-manifest.json">agent-manifest.json</a> · <a href="agent_trust_hub.network.json">agent_trust_hub.network.json</a> · callable as <code>agent_trust_hub</code></p>
+</div>
+<section class="ag-wrap">
+<div class="ag-team" aria-label="The agent team">
+<div class="ag-member ag-member--desk"><div class="ag-mascot" id="mascot-trust_desk" role="img" aria-label="Trust Desk mascot"></div><span class="ag-team-bar" aria-hidden="true"></span><strong>Trust Desk</strong></div>
+<div class="ag-member ag-member--finder"><div class="ag-mascot" id="mascot-finder" role="img" aria-label="Finder mascot"></div><span class="ag-team-bar" aria-hidden="true"></span><strong>Finder</strong></div>
+<div class="ag-member ag-member--checker"><div class="ag-mascot" id="mascot-trust_checker" role="img" aria-label="Trust Checker mascot"></div><span class="ag-team-bar" aria-hidden="true"></span><strong>Trust Checker</strong></div>
+<div class="ag-member ag-member--advisor"><div class="ag-mascot" id="mascot-advisor" role="img" aria-label="Advisor mascot"></div><span class="ag-team-bar" aria-hidden="true"></span><strong>Advisor</strong></div>
+</div>
+<div class="ag-home" id="agHome">
+<div class="ag-greet"><h2 class="ag-greet-h">What can the team do for you?</h2><p class="ag-greet-sub">They talk to agents across the internet to find the best MCP tools for your work.</p></div>
+<div class="ag-cards">
+<button type="button" class="ag-card ag-card--desk" data-prefill=""><span class="ag-pill"><span class="ag-pill-name">Trust Desk</span><span class="ag-pill-mascot" data-card-mascot="trust_desk" aria-hidden="true"></span></span><span class="ag-card-role">Leads the team, plans your task and brings the result together</span></button>
+<button type="button" class="ag-card ag-card--finder" data-prefill="Find a working tool for "><span class="ag-pill"><span class="ag-pill-name">Finder</span><span class="ag-pill-mascot" data-card-mascot="finder" aria-hidden="true"></span></span><span class="ag-card-role">Finds the best MCP tools and working agents for the job</span></button>
+<button type="button" class="ag-card ag-card--checker" data-prefill="Can I trust "><span class="ag-pill"><span class="ag-pill-name">Trust Checker</span><span class="ag-pill-mascot" data-card-mascot="trust_checker" aria-hidden="true"></span></span><span class="ag-card-role">Live-tests tools and agents before anyone trusts them</span></button>
+<button type="button" class="ag-card ag-card--advisor" data-prefill="Recommend a tool for "><span class="ag-pill"><span class="ag-pill-name">Advisor</span><span class="ag-pill-mascot" data-card-mascot="advisor" aria-hidden="true"></span></span><span class="ag-card-role">Recommends the option that fits you best</span></button>
+</div>
+</div>
+<div class="ag-msgs" id="agMsgs" aria-live="polite"></div>
+<form class="ag-form" id="agForm">
+<div class="ag-composer">
+<div class="ag-chips" id="agChips" hidden></div>
+<textarea id="agInput" rows="1" placeholder="Ask anything&hellip;" aria-label="Ask the agents" autocomplete="off"></textarea>
+<div class="ag-composer-row">
+<button type="button" class="ag-attach" id="agAttach" aria-label="Attach a file, PDF, image or document">+</button>
+<input type="file" id="agFile" hidden multiple accept="image/*,.pdf,.doc,.docx,.txt,.md,.json,.csv">
+<div class="ag-modelwrap">
+<button type="button" class="ag-modelpill" id="agModelPill" aria-haspopup="true" aria-expanded="false"><span id="agModelLabel">Model</span><span class="ag-modelcaret" aria-hidden="true">&#9662;</span></button>
+<div class="ag-modelmenu" id="agModelMenu" hidden>
+<div class="ag-modelmenu-head">Model — answers run on your key, set in Settings</div>
+<div id="agModelList"></div>
+<select id="agModel" aria-label="Choose a model" hidden></select>
+<input type="text" id="agModelText" aria-label="Model name" spellcheck="false" hidden>
+</div>
+</div>
+<button class="ag-send" type="submit" id="agSend" aria-label="Send">&#8593;</button>
+</div>
+</div>
+<p class="ag-attachnote" id="agAttachNote" hidden></p>
+</form>
+<p class="ag-modelhint" id="agModelHint" hidden>Add your key in Settings to use a model.</p>
+<div class="ag-consent" id="agConsent" hidden>
+<p><strong>Contact another site?</strong></p>
+<p id="agConsentText"></p>
+<p><button class="btn" type="button" id="agAllow">Allow</button> <button class="btn-text" type="button" id="agDeny">Not now</button></p>
+</div>
+<details class="ag-panel">
+<summary>Ask another agentic website</summary>
+<p class="ag-note">Paste the address of an agent network published by another site (it ends with the network's name). After you approve the contact, that site's agents run here, in your browser, on your settings — your key is never sent to them.</p>
+<div class="ag-grid">
+<label>Network address <input type="text" id="agPeerUrl" spellcheck="false" placeholder="https://example.com/their_network"></label>
+<label>Your question <input type="text" id="agPeerQ" placeholder="What can you do?"></label>
+</div>
+<p><button class="btn" type="button" id="agPeerBtn">Ask that site</button></p>
+</details>
+<details class="ag-panel">
+<summary>What the agents did (execution trace)</summary>
+<pre class="ag-trace" id="agTrace"></pre>
+</details>
+</section>
+<style>
+.ag-wrap{max-width:820px;margin:8px 0 40px}
+.ag-files{font-size:14px;color:var(--text-2)}
+.ag-team{display:flex;gap:8px;align-items:flex-start;height:0;overflow:hidden;opacity:0;margin:0;transition:opacity .25s}
+.ag-wrap.ag-in-convo .ag-team{height:auto;opacity:1;margin-bottom:14px}
+.ag-member{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px}
+.ag-member strong{display:block;font-size:12.5px;line-height:16px}
+.ag-team-bar{display:block;width:64px;max-width:82%;height:11px;border-radius:999px;background:#0A4174}
+.ag-member--finder .ag-team-bar{background:#1F9D61}
+.ag-member--checker .ag-team-bar{background:#CE6A12}
+.ag-member--advisor .ag-team-bar{background:#7A4FD0}
+.ag-ava{width:30px;height:30px;border-radius:50%;background:var(--primary-container);color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.ag-ava.av-desk{background:var(--primary);color:#fff}
+.ag-mascot{width:56px;height:56px;flex:none}
+.ag-mascot-msg{width:44px;height:44px;flex:none;margin-top:2px}
+.ag-mascot-step{width:30px;height:30px;flex:none}
+.ag-mascot svg,.ag-mascot-msg svg,.ag-mascot-step svg{width:100%;height:100%;display:block}
+.ag-member .ag-mascot{width:52px;height:52px}
+.ag-msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.ag-msgs{scrollbar-width:auto;scrollbar-color:#49769F #E9F1F8}
+.ag-msgs::-webkit-scrollbar{width:12px;height:12px}
+.ag-msgs::-webkit-scrollbar-track{background:#E9F1F8;border-radius:6px}
+.ag-msgs::-webkit-scrollbar-thumb{background:#49769F;border-radius:6px;border:2px solid #E9F1F8}
+.ag-msgs::-webkit-scrollbar-thumb:hover{background:#0A4174}
+.ag-msg{display:flex;gap:9px;max-width:94%;align-self:flex-start}
+.ag-msg .ag-ava{margin-top:2px}
+.ag-msg .ag-body{border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px;font-size:15px;line-height:23px;background:var(--surface);word-wrap:break-word;min-width:0}
+.ag-msg .ag-who{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);margin-bottom:2px}
+.ag-msg.user{align-self:flex-end;max-width:88%}
+.ag-msg.user .ag-body{background:#001D39;border-color:#001D39;color:#fff}
+.ag-msg.user .ag-who{color:#7BBDE8}
+.ag-msg .ag-body a{color:inherit}
+.ag-msg.step .ag-ava{width:24px;height:24px;font-size:11px;background:var(--surface-low);color:var(--text-2)}
+.ag-msg.step .ag-body{border:none;background:transparent;padding:2px 2px;font-size:13.5px;line-height:19px;color:var(--text-2)}
+.ag-msg.step .ag-who{font-size:11px;margin-bottom:0}
+.ag-msg.final .ag-body{border-color:var(--primary)}
+.ag-art{margin-top:8px}
+.ag-art img,.ag-art video{max-width:100%;height:auto;border-radius:var(--r-sm);display:block}
+.ag-art-cap{font-size:12px;color:var(--text-3);margin:2px 0 6px}
+.ag-msg.error .ag-body{border-color:var(--primary);background:var(--surface-low)}
+.ag-home{margin-bottom:14px}
+.ag-home[hidden]{display:none}
+.ag-greet{margin:2px 0 14px}
+.ag-greet-h{margin:0;font-size:24px;line-height:30px;font-weight:700;color:var(--text)}
+.ag-greet-sub{margin:6px 0 0;font-size:13.5px;line-height:19px;color:var(--text-2)}
+.ag-cards{display:grid;grid-template-columns:1fr 1fr;gap:24px 14px;padding-top:22px}
+.ag-card{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;border:none;background:transparent;padding:0;cursor:pointer;font:inherit;color:var(--text)}
+.ag-pill{position:relative;display:flex;align-items:center;width:100%;height:36px;border-radius:999px;border:2px solid #0A4174;background:#EAF1F8;padding-left:16px;text-align:left}
+.ag-card--finder .ag-pill{border-color:#1F9D61;background:#E9F6EF}
+.ag-card--checker .ag-pill{border-color:#CE6A12;background:#FBF1E4}
+.ag-card--advisor .ag-pill{border-color:#7A4FD0;background:#F1EBFB}
+.ag-card:hover .ag-pill{box-shadow:0 3px 12px rgba(10,65,116,.28)}
+.ag-pill-mascot{position:absolute;right:0;top:-25px;width:54px;height:54px}
+.ag-pill-mascot svg{width:100%;height:100%;display:block}
+.ag-pill-name{font-size:15.5px;font-weight:700;color:#0A4174}
+.ag-card--finder .ag-pill-name{color:#14714A}
+.ag-card--checker .ag-pill-name{color:#A8560D}
+.ag-card--advisor .ag-pill-name{color:#6238B8}
+.ag-card-role{margin-top:9px;font-size:12.5px;line-height:17px;color:var(--text-2);max-width:220px}
+.ag-form{display:flex;flex-direction:column}
+.ag-form{position:sticky;bottom:10px;background:var(--bg);padding:8px 0;z-index:5}
+.ag-composer{display:flex;flex-direction:column;background:#FFFFFF;border:1px solid #C3D5E8;border-radius:24px;box-shadow:0 4px 18px rgba(0,29,57,.10);padding:10px 12px 8px;min-width:0}
+.ag-composer textarea{display:block;width:100%;border:none;background:transparent;padding:6px 8px;font:inherit;font-size:15.5px;line-height:22px;color:var(--text);min-height:24px;max-height:132px;resize:none;outline:none;overflow-y:auto}
+.ag-composer textarea::placeholder{color:var(--text-3)}
+.ag-composer-row{display:flex;align-items:center;gap:6px;margin-top:2px}
+.ag-attach{width:34px;height:34px;flex:none;border:none;border-radius:50%;background:transparent;color:var(--text-2);font-size:22px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.ag-attach:hover{background:#EAF1F8;color:#0A4174}
+.ag-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ag-chips[hidden]{display:none}
+.ag-filechip{display:inline-flex;align-items:center;gap:7px;background:#EAF1F8;border:1px solid #C3D5E8;color:#0A4174;border-radius:999px;padding:4px 6px 4px 11px;font-size:12.5px;max-width:100%}
+.ag-filechip.bad{background:#FBF1E4;border-color:#F0D7B8;color:#A8560D}
+.ag-filechip .fc-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
+.ag-filechip button{border:none;background:#0A4174;color:#fff;width:18px;height:18px;border-radius:50%;font-size:12px;line-height:1;cursor:pointer;flex:none;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.ag-attachnote{font-size:12.5px;line-height:17px;color:#A8560D;margin:6px 2px 0}
+.ag-modelwrap{position:relative;flex:none;margin-left:auto}
+.ag-modelpill{display:inline-flex;align-items:center;gap:5px;max-width:170px;border:none;border-radius:999px;background:#EAF1F8;color:#0A4174;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;cursor:pointer}
+.ag-modelpill:hover{background:#DCE9F5}
+.ag-modelpill #agModelLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-modelcaret{font-size:9px;color:#49769F}
+.ag-modelmenu{position:absolute;right:0;bottom:calc(100% + 10px);width:252px;max-height:302px;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:0 12px 32px rgba(0,29,57,.28);padding:8px;z-index:30}
+.ag-modelmenu[hidden]{display:none}
+.ag-modelmenu-head{font-size:11.5px;line-height:15px;color:var(--text-2);padding:4px 8px 6px}
+.ag-modelopt{display:flex;width:100%;text-align:left;border:none;background:transparent;font:inherit;font-size:13.5px;color:var(--text);padding:8px;border-radius:8px;cursor:pointer}
+.ag-modelopt:hover{background:#EAF1F8}
+.ag-modelopt.sel{background:#EAF1F8;font-weight:700;color:#0A4174}
+.ag-modelmenu #agModelText{width:100%;height:38px;flex:none;border:1px solid var(--border-search);border-radius:8px;padding:0 10px;font:inherit;font-size:13.5px;background:var(--surface);color:var(--text)}
+.ag-send{width:36px;height:36px;flex:none;border:none;border-radius:50%;background:#BDD8E9;color:#FFFFFF;font-size:17px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.ag-send.ready{background:#0A4174;color:#FFFFFF}
+.ag-send:disabled{opacity:.55;cursor:default}
+.ag-modelhint{font-size:12.5px;color:var(--text-2);margin:6px 2px 0}
+.ag-consent{margin-top:14px;padding:14px 18px;border:1px solid var(--primary);border-radius:var(--r-md);background:var(--surface-low);font-size:15px}
+.ag-panel{margin-top:16px;border:1px solid var(--border);border-radius:var(--r-md);padding:12px 18px;background:var(--surface)}
+.ag-panel summary{cursor:pointer;font-weight:600;color:var(--text)}
+.ag-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}
+.ag-grid label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--text-2)}
+.ag-grid input,.ag-grid select{height:42px;border:1px solid var(--border-search);border-radius:var(--r-sm);padding:0 12px;font:inherit;font-size:14.5px;background:var(--surface);color:var(--text)}
+.ag-note{font-size:13.5px;color:var(--text-2);line-height:20px}
+.ag-trace{font-family:var(--mono);font-size:12px;line-height:18px;white-space:pre-wrap;word-wrap:break-word;max-height:300px;overflow:auto;background:var(--surface-low);border-radius:var(--r-sm);padding:10px 12px}
+.ag-msg.ag-m-trust_desk .ag-body{background:#0A4174;border-color:#0A4174;color:#fff}
+.ag-msg.ag-m-finder .ag-body{background:#14714A;border-color:#14714A;color:#fff}
+.ag-msg.ag-m-trust_checker .ag-body{background:#A8560D;border-color:#A8560D;color:#fff}
+.ag-msg.ag-m-advisor .ag-body{background:#6238B8;border-color:#6238B8;color:#fff}
+.ag-msg.ag-m-trust_desk .ag-who,.ag-msg.ag-m-finder .ag-who,.ag-msg.ag-m-trust_checker .ag-who,.ag-msg.ag-m-advisor .ag-who{color:rgba(255,255,255,.78)}
+.ag-msg.ag-m-trust_desk .ag-body a,.ag-msg.ag-m-finder .ag-body a,.ag-msg.ag-m-trust_checker .ag-body a,.ag-msg.ag-m-advisor .ag-body a{color:#BDD8E9}
+@media (max-width:640px){.ag-grid{grid-template-columns:1fr}}
+</style>
+<script src="site-actions.js"></script>
+<script src="agentic-runtime.js"></script>
+<script src="a2a-adapter.js"></script>
+<script src="lottie-player.js"></script>
+<script src="chat-ui.js"></script>
+</main><footer class="site-footer"><div class="page">
+<div class="foot-cols">
+<div class="foot-col"><h4>Directory</h4>
+<a href="home.html">All tools</a>
+<a href="about.html">How we test</a>
+<a href="submit.html">Submit a tool</a>
+<a href="stats.html">Site stats</a></div>
+<div class="foot-col"><h4>Categories</h4>
+<a href="home.html#cat=Developer%20Tools">Developer Tools</a><a href="home.html#cat=Other">Other</a><a href="home.html#cat=Search%20%26%20Web">Search &amp; Web</a><a href="home.html#cat=Finance%20%26%20Payments">Finance &amp; Payments</a></div>
+<div class="foot-col"><h4>Source</h4>
+<a href="https://registry.modelcontextprotocol.io">Official MCP Registry</a>
+<a href="about.html">How we test</a></div>
+</div>
+<p class="foot-note">Every answer on this site comes from a real test we ran ourselves, not from what a tool says about itself. Last tested: 27 Nov 2026.</p>
+<p class="foot-line">© 2026 Arexora · Tools are tested by hand · Not affiliated with Google</p>
+</div></footer>
+<style>
+.gear-btn{margin-left:8px;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;cursor:pointer;position:relative;flex:none}
+.gear-btn img{width:28px;height:28px;display:block}
+.gear-btn:hover{background:var(--surface-low);border-color:var(--border)}
+.gear-btn.has-key::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--primary);border:2px solid var(--bg)}
+.set-overlay{position:fixed;inset:0;background:rgba(0,29,57,.45);display:flex;align-items:center;justify-content:center;z-index:300;padding:16px}
+.set-overlay[hidden]{display:none}
+.set-card{background:var(--surface);color:var(--text);max-width:540px;width:100%;max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:var(--r-md);padding:20px 22px;box-shadow:0 8px 32px rgba(0,29,57,.25)}
+.set-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.set-head h3{margin:0;font-size:18px;font-weight:600}
+.set-x{background:none;border:none;font-size:24px;line-height:1;cursor:pointer;color:var(--text-2);padding:2px 6px}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 6px}
+.set-grid label{display:flex;flex-direction:column;gap:5px;font-size:13.5px;color:var(--text-2)}
+.set-grid input,.set-grid select{height:42px;border:1px solid var(--border-search);border-radius:var(--r-sm);padding:0 12px;font:inherit;font-size:14.5px;background:var(--surface);color:var(--text)}
+.set-note{font-size:13.5px;color:var(--text-2);line-height:20px}
+.set-actions{margin:14px 0 4px}
+@media (max-width:640px){.set-grid{grid-template-columns:1fr}}
+</style>
+<div class="set-overlay" id="setOverlay" hidden>
+<div class="set-card" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+<div class="set-head"><h3 id="setTitle">AI model settings</h3><button type="button" class="set-x" id="setClose" aria-label="Close settings">&times;</button></div>
+<p class="set-note">The agents on this site answer from our test data with no key at all. If you add <strong>your own</strong> model key, the same agents answer in natural language. Your key stays in this browser, is sent only to the provider you choose below, and is never sent to this site or to any site the agents visit.</p>
+<p class="set-note"><strong>Your key never reaches our servers.</strong> We cannot see it, save it, or use it — it lives only in this browser, and this site has no server that could receive it.</p>
+<div class="set-grid">
+<label>Provider <select id="setProvider"></select></label>
+<label>Provider URL <input type="text" id="setBase" spellcheck="false"></label>
+<label>Model <input type="text" id="setModel" spellcheck="false"></label>
+<label>Your key <input type="password" id="setKey" autocomplete="off" placeholder="Stored only in this browser"></label>
+</div>
+<p class="set-note" id="setModeNote"></p>
+<p class="set-actions"><button class="btn" type="button" id="setSave">Save settings</button> <button class="btn-text" type="button" id="setDelete">Delete saved key</button></p>
+<p class="set-note">Use a key with a spending limit. Free OpenRouter models work: pick OpenRouter and keep the default model.</p>
+</div>
+</div>
+<script>
+(function () {
+  var STORE_KEY = 'agenttrust.byok.v1';
+  var PROVIDERS = {
+    openrouter: { label: 'OpenRouter', baseUrl: 'https://openrouter.ai/api/v1', model: 'openrouter/free' },
+    groq: { label: 'Groq', baseUrl: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile' },
+    custom: { label: 'Custom (OpenAI-compatible)', baseUrl: '', model: '' }
+  };
+  var overlay = document.getElementById('setOverlay');
+  if (!overlay) return;
+  var sel = document.getElementById('setProvider');
+  var baseEl = document.getElementById('setBase');
+  var modelEl = document.getElementById('setModel');
+  var keyEl = document.getElementById('setKey');
+  var note = document.getElementById('setModeNote');
+  Object.keys(PROVIDERS).forEach(function (k) {
+    var o = document.createElement('option');
+    o.value = k; o.textContent = PROVIDERS[k].label;
+    sel.appendChild(o);
+  });
+  function readProfile() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var p = JSON.parse(raw);
+      return (p && p.baseUrl && p.model) ? p : null;
+    } catch (e) { return null; }
+  }
+  function fireChange() {
+    try { window.dispatchEvent(new Event('agenttrust:byok')); } catch (e) {}
+  }
+  function refreshGears() {
+    var p = readProfile();
+    var on = !!(p && p.key);
+    document.querySelectorAll('.gear-btn').forEach(function (b) {
+      b.classList.toggle('has-key', on);
+    });
+  }
+  function fillFromProvider() {
+    var p = PROVIDERS[sel.value] || PROVIDERS.custom;
+    baseEl.value = p.baseUrl;
+    modelEl.value = p.model;
+  }
+  function refreshNote(msg) {
+    var p = readProfile();
+    if (msg) { note.textContent = msg; return; }
+    if (p && p.key) {
+      note.textContent = 'Model is on: ' + p.model + ' at ' + p.baseUrl + '. Your key goes only to that provider.';
+    } else if (p) {
+      note.textContent = 'A provider is saved but no key — the agents answer from the test data only. Add a key and save to switch the model on.';
+    } else {
+      note.textContent = 'Data-only mode: the agents answer straight from our test records. No key, no cost.';
+    }
+  }
+  function fillForm() {
+    var p = readProfile();
+    if (p) {
+      sel.value = p.provider || 'custom';
+      baseEl.value = p.baseUrl || '';
+      modelEl.value = p.model || '';
+      keyEl.value = p.key || '';
+    } else if (localStorage.getItem('agenttrust.model.v1')) {
+      sel.value = 'openrouter';
+      fillFromProvider();
+      modelEl.value = localStorage.getItem('agenttrust.model.v1');
+      keyEl.value = '';
+    } else {
+      sel.value = 'openrouter';
+      fillFromProvider();
+      keyEl.value = '';
+    }
+    refreshNote();
+  }
+  function openModal() { fillForm(); overlay.hidden = false; }
+  function closeModal() { overlay.hidden = true; }
+  document.querySelectorAll('.gear-btn').forEach(function (b) {
+    b.addEventListener('click', openModal);
+  });
+  document.getElementById('setClose').addEventListener('click', closeModal);
+  overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !overlay.hidden) closeModal(); });
+  sel.addEventListener('change', fillFromProvider);
+  document.getElementById('setSave').addEventListener('click', function () {
+    var p = {
+      provider: sel.value,
+      baseUrl: baseEl.value.trim(),
+      model: modelEl.value.trim(),
+      key: keyEl.value.trim()
+    };
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch (e) {}
+    refreshGears();
+    fireChange();
+    refreshNote('Saved. The agents will use these settings from the next answer on.');
+  });
+  document.getElementById('setDelete').addEventListener('click', function () {
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    keyEl.value = '';
+    refreshGears();
+    fireChange();
+    refreshNote('Saved key deleted from this browser. The agents answer from the test data again.');
+  });
+  window.addEventListener('agenttrust:byok', refreshGears);
+  refreshGears();
+  window.AgentTrustSettings = { open: openModal };
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f7045f421ba4b83baa814b00e6e254f"}'></script>
+<script>
+/* Counts-only tracking (owner's privacy law): events carry a type, a page
+   name and — on tool pages — the tool/category slug. Never key values,
+   never prompt or query text, never anything per-user. The endpoint is
+   /api/track (a Pages Function at launch); until then calls fail silently. */
+window.atTrack = function (type, extra) {
+  try {
+    var b = { type: type };
+    if (extra) { for (var k in extra) b[k] = extra[k]; }
+    fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b), keepalive: true }).catch(function () {});
+  } catch (e) {}
+};
+(function () {
+  function catSlug(s) {
+    return String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  function pv() {
+    var p = location.pathname;
+    if (/index\.html$/.test(p) || p === '/') return; // tab shell — its pages count themselves
+    var page = 'other', slug = '';
+    var m = /servers\/([a-z0-9._-]+)\.html$/.exec(p);
+    if (m) { page = 'tool'; slug = m[1]; }
+    else if (/home\.html$/.test(p)) page = 'home';
+    else if (/agents\.html$/.test(p)) page = 'agents';
+    else if (/about\.html$/.test(p)) page = 'about';
+    else if (/submit\.html$/.test(p)) page = 'submit';
+    else if (/stats\.html$/.test(p)) page = 'stats';
+    var ex = { page: page };
+    if (slug) ex.slug = slug;
+    if (page === 'tool') {
+      var ds = document.querySelectorAll('.detail-stats .dstat strong');
+      if (ds && ds[1] && ds[1].textContent) ex.category = catSlug(ds[1].textContent);
+    }
+    window.atTrack('page_view', ex);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pv);
+  else pv();
+})();
+</script>
+<script>
+function miniGo(e, root) {
+  e.preventDefault();
+  const v = e.target.querySelector('input').value.trim();
+  if (window.atTrack) window.atTrack('search');
+  location.href = root + 'home.html' + (v ? '#q=' + encodeURIComponent(v) : '');
+  return false;
+}
+</script></body></html>
